@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publications | Advanced Bio-Platforms Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#142f49;font:15px/1.45 Arial,Helvetica,sans-serif;scrollbar-width:thin}
+main{max-width:1180px;margin:auto;padding:8px 18px 0}
+header,footer,.meta,.actions,.tools{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #123f64}
+#total{font-weight:700;font-size:17px;white-space:nowrap}
+#range{font-weight:400;color:#586d80;font-size:13px;margin-left:10px}
+.tools{flex:1;justify-content:flex-end}
+input,button,select{font:inherit;color:inherit;border:1px solid #cddae3;border-radius:6px;background:white;height:38px;padding:0 12px;font-size:14px;cursor:pointer}
+input{cursor:text;width:100%;min-width:0;padding-left:36px}
+label{position:relative;width:min(380px,50%);min-width:0}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+label svg{position:absolute;top:10px;left:11px;color:#597287}
+select{font-weight:600;background:#f2f7fb;border-color:#dce7ef}
+button:hover:enabled,select:hover{background:#eaf4fc;color:#004e83}
+:focus-visible{outline:3px solid #419dd6;outline-offset:1px}
+#mode{display:flex;align-items:center;gap:7px}
+article{display:grid;grid-template-columns:clamp(154px,18vw,204px) 1fr;align-items:center;gap:24px;padding:17px 0;border-bottom:1px solid #dbe4ec;overflow-wrap:anywhere}
+.figure{height:142px;width:100%;padding:3px;position:relative;overflow:hidden;border-color:#e0e7eb;cursor:zoom-in}
+.figure img{width:100%;height:100%;object-fit:contain}
+.figure:hover img{opacity:.83}
+.meta{font-size:13px;font-weight:bold;color:#126497;gap:8px;margin-bottom:5px}
+.year{color:#52697c;border-left:1px solid #bdccd8;padding-left:8px;font-weight:400}
+h2,p{margin:0}
+h2{font-size:18px;line-height:1.32;letter-spacing:-.2px;color:#103d63}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+.authors{font-size:14px;color:#526577;margin:6px 0}
+strong{color:#003b70}
+.actions{justify-content:space-between;flex-wrap:wrap;gap:4px 14px}
+.citation{font-size:14.5px;font-weight:600;font-style:italic}
+.article-link{font-size:13px;font-weight:600;color:#006299;white-space:nowrap}
+.compact article,.noimg{display:block;padding:11px 0}
+.compact .figure{display:none}
+.compact h2{font-size:16px}
+.compact .authors{margin:3px 0;font-size:13px}
+.compact .meta{float:left;margin:2px 10px 0 0}
+footer{height:56px;color:#526577;font-size:13px}
+#pages{margin-left:auto;font-size:13px;height:33px;padding:0 5px;background:white;border-color:transparent;font-variant-numeric:tabular-nums}
+footer button{height:33px;width:36px;padding:0;color:#124d77}
+button:disabled{opacity:.38;cursor:default}
+dialog{border:none;border-radius:9px;padding:12px;max-width:96vw;max-height:96dvh}
+dialog::backdrop{background:#102439bf}
+dialog img{display:block;max-width:90vw;max-height:calc(94dvh - 75px);margin:auto}
+dialog button{display:block;margin:0 0 6px auto}
+.divider{font-size:13px;font-weight:bold;color:#365a74;background:#f2f7fa;padding:5px 8px}
+@media(max-width:850px){#range{display:none}article{gap:15px}h2{font-size:16px}main{padding-inline:10px}}
+@media(max-width:660px){
+header{display:block;padding-bottom:8px}#total{display:block;margin-bottom:6px;font-size:15px}#range{display:inline}
+.tools{gap:6px}label{flex:1}#mode span{display:none}input,select,button{font-size:13px;padding-inline:7px;height:36px}input{padding-left:31px}label svg{left:8px;top:9px}
+article{display:block;padding:12px 0}.figure{height:clamp(82px,22dvh,154px);margin-bottom:6px}
+.authors,.citation{font-size:13px}footer{gap:6px;height:48px;font-size:12px}
+}
+@media(max-height:430px){.figure{display:none}article{display:block;padding:8px 0}}
+</style></head><body>
+<main aria-label="Publications">
+<header><div id="total"></div><div class="tools">
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" aria-label="Search title, author, journal or year" placeholder="Search title, author, journal or year"></label>
+<select id="year" aria-label="Filter by year"><option value="">All years</option></select>
+<button id="mode" aria-label="Compact view" aria-pressed="false" title="Toggle compact view"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span>Compact</span></button>
+</div></header>
+<section id="list" aria-label="Publication results"></section>
+<footer><span id="summary" role="status"></span><select id="pages" aria-label="Jump to page"></select>
+<button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></footer>
+</main>
+<dialog><button autofocus>Close ×</button><img alt=""></dialog>
+<script>
+// year: 표시 연도 / citation: 저널·권·페이지 / beforeChungAng: 이전 소속 여부
+// 기존 서지정보·연도·링크는 원본을 보존했습니다. 누락된 citation은 확인 후 입력하세요.
+const publications = [
+  {
+    "id": 52,
+    "year": 2026,
+    "title": "3D-printed theragenerative platforms with nanoengineered MXene for integrated melanoma therapy and chronic wound healing",
+    "authors": "H. S. Kang, H. Lee, S. Bang, J. Y. Gwon, C. Moon, J. H. Seo, M.-H. Kang, D. Y. Lee, D. Lim, K. Yang, G. D. Cha, S.-H. Lee, H.-D. Jung",
+    "citation": "Journal of Nanobiotechnology (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/52.png",
+    "url": "https://doi.org/10.1186/s12951-026-05317-x",
+    "beforeChungAng": false
+  },
+  {
+    "id": 51,
+    "year": 2026,
+    "title": "Electrically Functional Hydrogels for Soft Bioelectronics: Materials, Devices, and Biomedical Applications",
+    "authors": "S. Park, H. Chung, J. Y. Lee, Y. A. Lee, D.-H. Kim, J. Park, G. D. Cha",
+    "citation": "ACS Applied Electronic Materials 8 (23), 10181-10211 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/51.png",
+    "url": "https://doi.org/10.1021/acsaelm.6c01875",
+    "beforeChungAng": false
+  },
+  {
+    "id": 50,
+    "year": 2026,
+    "title": "Stretchable electroluminescent devices based on microLEDs: materials, fabrication, system design, and applications",
+    "authors": "J. Ha, Y. Koo, J. Park, Y. Song, K. Shin, C. Cao, G. D. Cha, S.-H. Sunwoo, H. Yoo, D. Lee, D. C. Kim",
+    "citation": "npj Flexible Electronics (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/50.png",
+    "url": "https://doi.org/10.1038/s41528-026-00636-3",
+    "beforeChungAng": false
+  },
+  {
+    "id": 49,
+    "year": 2026,
+    "title": "Mechanically Robust Biodegradable Stents With Theragenerative Vascular Responses via Combined 3D Printing and Janus Nanoengineering",
+    "authors": "J. H. Seo, D.-S. Won, H. Lee, S. Bang, H. S. Kang, J. Y. Gwon, C. H. Moon, J. W. Kim, Y. Park, M. Kang, D. Y. Lee, D. Lim, K. Yang, G. D. Cha, S.-H. Lee, T.-S. Jang, S. Kim, J.-K. Park, J.-H. Park, H.-D. Jung",
+    "citation": "Advanced Science 13 (34), e23965 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/49.png",
+    "url": "https://doi.org/10.1002/advs.202523965",
+    "beforeChungAng": false
+  },
+  {
+    "id": 48,
+    "year": 2026,
+    "title": "AI–Guided 4D Printing of Carnivorous Plants–Inspired Microneedles for Accelerated Wound Healing",
+    "authors": "H. Lee, M.-J. Kim, D. Kim, C. H. Moon, S. Bang, H. S. Kang, J. Y. Gwon, J. H. Seo, J. Jeon, J. Son, M. Lim, M. Kang, D. Y. Lee, D. Lim, J.-H. Park, G. D. Cha, S.-H. Lee, T.-S. Jang, K. Yang, Y. Jeong, Y. Eom, H.-D. Jung",
+    "citation": "Advanced Materials 38 (39), e23665 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/48.png",
+    "url": "https://doi.org/10.1002/adma.202523665",
+    "beforeChungAng": false
+  },
+  {
+    "id": 47,
+    "year": 2026,
+    "title": "Implantable Wireless Soft Electronics Integrated With Phase-Change Materials Enable Adaptive Multistage Drug Delivery to Brain Tumor",
+    "authors": "H. Zou, B. Yang, L. Kuang, T. Li, G. D. Cha, R. Zhang, D. Kong, X. Zhao, L. Gao, F. Lin, L. Weng, D.-H. Kim, T. Wang, L. Wang",
+    "citation": "Advanced Functional Materials 36 (46), e26178 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/47.png",
+    "url": "https://doi.org/10.1002/adfm.202526178",
+    "beforeChungAng": false
+  },
+  {
+    "id": 46,
+    "year": 2026,
+    "title": "2D MoS₂-conformal 3D-printed platform for dual-phototherapy and bone regeneration",
+    "authors": "J. H. Seo, I. Choi, H. Lee, S. Bang, H. S. Kang, C. H. Moon, J. Y. Gwon, N. Lee, G. Kim, Y.-H. Cho, S. Choi, H. Joo, J.-H. Kim, E. Song, J. Kim, D. Kim, S. Kang, D. Y. Lee, D. Lim, K. Yang, G. D. Cha, S.-H. Lee, J. Park, M.-H. Kang, H.-D. Jung",
+    "citation": "Nano Convergence 13, 28 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/46.png",
+    "url": "https://doi.org/10.1186/s40580-026-00559-9",
+    "beforeChungAng": false
+  },
+  {
+    "id": 45,
+    "year": 2026,
+    "title": "Multi-Functional Adaptive Interfaces for Next-Generation Wearable and Implantable Bioelectronics",
+    "authors": "J. Park, J. Ha, D. G. Kim, S.-H. Lee, H.-D. Jung, J. H. Koo, G. D. Cha, D. C. Kim",
+    "citation": "Advanced Science 13 (25), e00043 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/45.png",
+    "url": "https://doi.org/10.1002/advs.202600043",
+    "beforeChungAng": false
+  },
+  {
+    "id": 44,
+    "year": 2026,
+    "title": "Advances in functional composite hydrogels for the treatment of degenerative arthritis",
+    "authors": "J. W. Lee, J. W. Lee, H. J. Shin, J. Park, S.-H. Sunwoo, D. C. Kim, H.-D. Jung, S.-H. Lee, G. D. Cha",
+    "citation": "Biomedical Engineering Letters 16, 353–368 (2026)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/44.png",
+    "url": "https://doi.org/10.1007/s13534-026-00566-z",
+    "beforeChungAng": false
+  },
+  {
+    "id": 43,
+    "year": 2025,
+    "title": "2D Silver Nanosheet Assembly for an Isotropic, Stretchable, and Highly Conductive Nanomembrane",
+    "authors": "M. Kim, S. Jung, S. Kim, M.-k. Choi, J.-H. Hong, K. Kim, C. Park, K. J. Yu, S.-H. Sunwoo, G. D. Cha, Q. Liu, D.-H. Kim, T.-W. Kim",
+    "citation": "Advanced Materials (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/43.png",
+    "url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202516002?af=R",
+    "beforeChungAng": false
+  },
+  {
+    "id": 42,
+    "year": 2025,
+    "title": "Chemically Anchored Metal-Hydrogel Bilayer Structures for Ultrasoft and Highly Conductive Biointerfaces",
+    "authors": "Y. A. Lee, J. Y. Lee, J. Kim, H. Lee, S. Park, S.-H. Sunwoo, G. D. Cha, D.-H. Kim",
+    "citation": "Nanoscale Horizons (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/42.png",
+    "url": "https://pubs.rsc.org/en/content/articlelanding/2026/nh/d5nh00540j",
+    "beforeChungAng": false
+  },
+  {
+    "id": 41,
+    "year": 2025,
+    "title": "Mesenchymal Stem Cell-Inspired Microneedle Platform: NIR-Responsive Therapeutic Delivery for Accelerated Chronic Wound Repair",
+    "authors": "C. H. Moon, H. G. Ko, H. Lee, S. Bang, H. S. Kang, J. Y. Gwon, J. H. Seo, M. Kang, D. Y. Lee, S.-H. Lee, G. D. Cha, K. Yang, D. Lim, H. Kang, S. R. Shin, H. Y. Kim, H.-D. Jung",
+    "citation": "Advanced Materials (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/41.png",
+    "url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202514081",
+    "beforeChungAng": false
+  },
+  {
+    "id": 40,
+    "year": 2025,
+    "title": "Intrinsically stretchable and transparent conductors for next-generation soft optoelectronics",
+    "authors": "J. S. Kim, J. Park, D. H. Kim, D. Kim, D.-H. Kim, D. C. Kim, G. D. Cha",
+    "citation": "Optical Materials Express 16, 55 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/40.png",
+    "url": "https://www.nature.com/articles/s41427-025-00621-8",
+    "beforeChungAng": false
+  },
+  {
+    "id": 39,
+    "year": 2025,
+    "title": "Multifunctional microfluidic suture for accelerated healing and wound monitoring",
+    "authors": "Y. Kim, C. Park, G. D. Cha, S.-H. Sunwoo, D.-H. Kim",
+    "citation": "Lab on a Chip 25, 6582 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/39.png",
+    "url": "https://pubs.rsc.org/en/content/articlehtml/2025/lc/d5lc00880h",
+    "beforeChungAng": false
+  },
+  {
+    "id": 38,
+    "year": 2025,
+    "title": "Emerging roles of hydrogels, organogels, and their hybrids in soft bioelectronics and bioplatforms",
+    "authors": "M. Y. Lee, E. S. Lee, N. Y. Ko, D.-H. Kim, G. D. Cha, J. H. Koo",
+    "citation": "npj Biosensing 2, 35 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/38.png",
+    "url": "https://www.nature.com/articles/s44328-025-00055-w",
+    "beforeChungAng": false
+  },
+  {
+    "id": 37,
+    "year": 2025,
+    "title": "Multifunctional Liposomes: Smart Nanomaterials for Enhanced Photodynamic Therapy",
+    "authors": "J.-W. Yu, D. G. Kim, G. D. Cha",
+    "citation": "Biomimetics 10, 689 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/37.png",
+    "url": "https://www.mdpi.com/2313-7673/10/10/689",
+    "beforeChungAng": false
+  },
+  {
+    "id": 36,
+    "year": 2025,
+    "title": "Integrated Closed-Loop Implantable Bioelectronic System Based on Intrinsically Stretchable and Conductive Nanocomposites",
+    "authors": "M. Y, Y. Kim, S. Nam, G. D. Cha, D.-H. Kim",
+    "citation": "Health Nanotechnology 1, 12 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/36.png",
+    "url": "https://link.springer.com/article/10.1186/s44301-025-00012-6",
+    "beforeChungAng": false
+  },
+  {
+    "id": 35,
+    "year": 2025,
+    "title": "Multifunctional electronic skin integrating dual-mode optical and pressure sensors for caregiving robots",
+    "authors": "H. Heo, J. Park, D. Ko, K. Lee, J. Lee, H. Joo, J. Yang, G. D. Cha, D.-H. Kim, D. C. Kim",
+    "citation": "Nanoscale Horizons 10, 2896 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/35.png",
+    "url": "https://pubs.rsc.org/en/content/articlelanding/2025/nh/d5nh00418g",
+    "beforeChungAng": false
+  },
+  {
+    "id": 34,
+    "year": 2025,
+    "title": "Fiber-type soft bioelectronics for wearable and implantable sensing and therapy",
+    "authors": "H. Kim, H. Y. Kim, J. H. Koo, G. D. Cha, D.-H. Kim, H. J. Kim",
+    "citation": "Biomedical Engineering Materials (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/34.png",
+    "url": "https://doi.org/10.1002/bmm2.70043",
+    "beforeChungAng": false
+  },
+  {
+    "id": 33,
+    "year": 2025,
+    "title": "Smart Nanomaterials for Multimodal Theranostics and Tissue Regeneration",
+    "authors": "H Lee, KS Kim, I Zare, SJ Bang, HS Kang, CH Moon, JY Gwon, JH Seo, H Joo, Y Cho, H Jung, H Rha, D Y Lee, K Yang, D Lim, SH Lee, G. D. Cha, K Na, MH Kang, HD Jung, H Kang",
+    "citation": "Coordination Chemistry Reviews 541, 216801 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/33.png",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0010854525003716",
+    "beforeChungAng": false
+  },
+  {
+    "id": 32,
+    "year": 2025,
+    "title": "Polymeric stabilization at gas-liquid interface enables high-performance durable photocatalysis",
+    "authors": "WH Lee, H Park, CW Lee, H Kim, JH Jeong, JI Yun, SU Bang, J Heo, KH Ahn, G. D. Cha, M Bootharaju, BH Lee, J Ryu, M Kim, T Hyeon, DH. Kim",
+    "citation": "Nature Nanotechnology",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/32.png",
+    "url": "https://www.nature.com/articles/s41565-025-01957-6",
+    "beforeChungAng": false
+  },
+  {
+    "id": 31,
+    "year": 2025,
+    "title": "Development of Cultivated Fish Meat: Advances in Cellular Agriculture, Biomaterials, and Scaffolding Techniques",
+    "authors": "HS Kang, S Bang, H Lee, CH Moon, JY Gwon, JH Seo, G. D. Cha, DH Lee, KY Lee, H Hwang, KH Yoo, JY Kim, H Kang, SH Lee, HH Park, DY Lee",
+    "citation": "Trends in Food Science & Technology (2025): 105088.",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/31.png",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0924224425002249",
+    "beforeChungAng": false
+  },
+  {
+    "id": 30,
+    "year": 2025,
+    "title": "Liquid metal-based stretchable bioelectronic fiber for electrical stimulation and drug delivery in minimally invasive cardiac therapy",
+    "authors": "CH Park, YS Kim, SH Nam, HJ Kang, JH Moon, JH Kim, G. D. Cha, SP Lee, SH Sunwoo, DH Kim",
+    "citation": "",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/30.png",
+    "url": "https://pubs.aip.org/aip/apb/article/9/2/026118/3347386",
+    "beforeChungAng": false
+  },
+  {
+    "id": 29,
+    "year": 2025,
+    "title": "Extracellular-Matrix-Mimetic Hydrogels by Using Nanomaterials",
+    "authors": "DG Kim and G. D. Cha",
+    "citation": ", International Journal of Molecular Sciences 26, 11 (2025)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/29.png",
+    "url": "https://www.mdpi.com/1422-0067/26/11/4987",
+    "beforeChungAng": false
+  },
+  {
+    "id": 28,
+    "year": 2025,
+    "title": "Joule-Assisted Nanotherapeutic Urethral Stent (JANUS) forSpatiotemporal Theragenerative Treatment of UrethralStrictures",
+    "authors": "YH Na, YB Park, H Lee, SH Kim, SJ Bang, HS Kang, CH Moon, JY Gwon, JH Seo, MH Kang, SH Lee, G. D. Cha, WR Park, HM Kang, JH Park, HD Jung",
+    "citation": "Advanced Functional Materials (2025): 2416694.",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/28.png",
+    "url": "https://advanced.onlinelibrary.wiley.com/doi/full/10.1002/adfm.202416694",
+    "beforeChungAng": false
+  },
+  {
+    "id": 27,
+    "year": 2025,
+    "title": "The Potential of Mesenchymal Stem Cell-Derived Exosomes to Treat Diabetes Mellitus",
+    "authors": "JE Kim, JW Lee, G. D. Cha, JK Yoon",
+    "citation": "Biomimetics 10, 49 (2025).",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/27.png",
+    "url": "https://www.mdpi.com/2313-7673/10/1/49",
+    "beforeChungAng": false
+  },
+  {
+    "id": 26,
+    "year": 2025,
+    "title": "Soft Cardiac Patch Using a Bifacial Architecture of Adhesive/Low-Impedance Hydrogel Nanocomposites and Highly Conductive Elastomer Nanocomposites",
+    "authors": "JY Kim, G. D. Cha, MS Kim, SP Lee, SH Sunwoo, DH Kim",
+    "citation": "Advanced NanoBiomed Research, 2400143.",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/26.png",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1002/anbr.202400143",
+    "beforeChungAng": false
+  },
+  {
+    "id": 25,
+    "year": 2024,
+    "title": "Biomedical Application of Enzymatically Crosslinked Injectable Hydrogels",
+    "authors": "M Nam, JW Lee, G. D. Cha",
+    "citation": "Gels 10 (10), 640",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/25.png",
+    "url": "https://www.mdpi.com/2310-2861/10/10/640",
+    "beforeChungAng": false
+  },
+  {
+    "id": 24,
+    "year": 2024,
+    "title": "Advances in Flexible, Foldable, and Stretchable Quantum Dot Light-Emitting Diodes: Materials and Fabrication Strategies",
+    "authors": "T Park, JS Kim, D Ko, G. D. Cha, DH Kim, DC Kim",
+    "citation": "Korean Journal of Chemical Engineering, 1-27",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/24.png",
+    "url": "https://link.springer.com/article/10.1007/s11814-024-00236-9",
+    "beforeChungAng": false
+  },
+  {
+    "id": 23,
+    "year": 2024,
+    "title": "Needle‐Like Multifunctional Biphasic Microfiber for Minimally Invasive Implantable Bioelectronics",
+    "authors": "S Nam, G. D. Cha, SH Sunwoo, JH Jeong, H Kang, OK Park, KY Lee, S Oh, ...",
+    "citation": "back cover in Advanced Materials 36 (36), 2470291",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/23.png",
+    "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/adma.202470291",
+    "beforeChungAng": false
+  },
+  {
+    "id": 22,
+    "year": 2024,
+    "title": "Soft Bioelectronics Using Nanomaterials and Nanostructures for Neuroengineering",
+    "authors": "M Kim, H Lee, S Nam, DH Kim, G. D. Cha",
+    "citation": "Accounts of Chemical Research, 5435-5447",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/22.png",
+    "url": "https://pubs.acs.org/doi/abs/10.1021/acs.accounts.4c00163",
+    "beforeChungAng": false
+  },
+  {
+    "id": 21,
+    "year": 2024,
+    "title": "Wearable and Implantable Light-Emitting Diodes and Their Biomedical Applications",
+    "authors": "G. D. Cha, DH Kim, DC Kim",
+    "citation": "Korean Journal of Chemical Engineering 41 (1), 1-24",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/21.png",
+    "url": "https://link.springer.com/article/10.1007/s11814-023-00006-z",
+    "beforeChungAng": false
+  },
+  {
+    "id": 20,
+    "year": 2024,
+    "title": "Soft Bioelectronics for Neuroengineering: New Horizons in the Treatment of Brain Tumor and Epilepsy",
+    "authors": "S Yoo, M Kim, C Choi, DH Kim, G. D. Cha",
+    "citation": "Advanced Healthcare Materials, 2303563",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/20.png",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/adhm.202303563",
+    "beforeChungAng": false
+  },
+  {
+    "id": 19,
+    "year": 2023,
+    "title": "Highly Efficient Nitrogen‐Fixing Microbial Hydrogel Device for Sustainable Solar Hydrogen Production",
+    "authors": "WH Lee, CK Yoon, H Park, GH Park, JH Jeong, G. D. Cha, BH Lee, J Lee, ...",
+    "citation": "cover in Advanced Materials 35 (52), 2306092",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/19.png",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/adma.202306092",
+    "beforeChungAng": false
+  },
+  {
+    "id": 18,
+    "year": 2023,
+    "title": "Minimally‐Invasive and In‐Vivo Hydrogel Patterning Method for In Situ Fabrication of Implantable Hydrogel Devices",
+    "authors": "G. D. Cha, M Kim, OK Park, SH Sunwoo, T Kang, WH Lee, S Nam, T Hyeon, ...",
+    "citation": "Small Methods 7 (9), 2300032",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/18.png",
+    "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/smtd.202300032",
+    "beforeChungAng": false
+  },
+  {
+    "id": 17,
+    "year": 2023,
+    "title": "Floatable photocatalytic hydrogel nanocomposites for large-scale solar hydrogen production",
+    "authors": "WH Lee, CW Lee, G. D. Cha, BH Lee, JH Jeong, H Park, J Heo, ...",
+    "citation": "Nature nanotechnology 18 (7), 754-762",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/17.png",
+    "url": "https://www.nature.com/articles/s41565-023-01385-4",
+    "beforeChungAng": true
+  },
+  {
+    "id": 16,
+    "year": 2023,
+    "title": "Ventricular tachyarrhythmia treatment and prevention by subthreshold stimulation with stretchable epicardial multichannel electrode array",
+    "authors": "SH Sunwoo, MJ Cha, SI Han, H Kang, YS Cho, G. D. Cha, CS Park, ...",
+    "citation": "Science advances 9 (13), eadf6856",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/16.png",
+    "url": "https://www.science.org/doi/full/10.1126/sciadv.adf6856",
+    "beforeChungAng": true
+  },
+  {
+    "id": 15,
+    "year": 2023,
+    "title": "Penetrative and sustained drug delivery using injectable hydrogel nanocomposites for postsurgical brain tumor treatment",
+    "authors": "T Kang, G. D. Cha, OK Park, HR Cho, M Kim, J Lee, D Kim, B Lee, J Chu, ...",
+    "citation": "ACS nano 17 (6), 5435-5447",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/15.png",
+    "url": "https://pubs.acs.org/doi/abs/10.1021/acsnano.2c10094",
+    "beforeChungAng": true
+  },
+  {
+    "id": 14,
+    "year": 2022,
+    "title": "Local drug delivery strategies for glioblastoma treatment",
+    "authors": "G. D. Cha, S Jung, SH Choi, DH Kim",
+    "citation": "Brain Tumor Research and Treatment 10 (3), 151-157",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/14.png",
+    "url": "https://synapse.koreamed.org/articles/1516081781",
+    "beforeChungAng": true
+  },
+  {
+    "id": 13,
+    "year": 2022,
+    "title": "Toughness and elasticity from phase separation",
+    "authors": "G. D. Cha, DH Kim",
+    "citation": "Nature Materials 21 (3), 266-268",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/13.png",
+    "url": "https://www.nature.com/articles/s41563-022-01214-4",
+    "beforeChungAng": true
+  },
+  {
+    "id": 12,
+    "year": 2022,
+    "title": "Multifunctional Injectable Hydrogel for In Vivo Diagnostic and Therapeutic Applications",
+    "authors": "G. D. Cha, WH Lee, SH Sunwoo, D Kang, T Kang, KW Cho, M Kim, OK Park, ...",
+    "citation": "ACS nano 16 (1), 554-567",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/12.png",
+    "url": "https://pubs.acs.org/doi/abs/10.1021/acsnano.1c07649",
+    "beforeChungAng": true
+  },
+  {
+    "id": 11,
+    "year": 2021,
+    "title": "Flexible and biodegradable electronic implants for diagnosis and treatment of brain diseases",
+    "authors": "WH Lee, G. D. Cha, DH Kim",
+    "citation": "Current Opinion in Biotechnology 72, 13-21",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/11.png",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0958166921001440",
+    "beforeChungAng": true
+  },
+  {
+    "id": 10,
+    "year": 2021,
+    "title": "Highly conductive and elastic nanomembrane for skin electronics",
+    "authors": "D Jung, C Lim, HJ Shim, Y Kim, C Park, J Jung, SI Han, SH Sunwoo, G. D. Cha ...",
+    "citation": "Science 373 (6558), 1022-1026",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/10.png",
+    "url": "https://www.science.org/doi/full/10.1126/science.abh4357",
+    "beforeChungAng": true
+  },
+  {
+    "id": 9,
+    "year": 2021,
+    "title": "Localized delivery of theranostic nanoparticles and high‐energy photons using microneedles‐on‐bioelectronics",
+    "authors": "Y Lee, T Kang, HR Cho, GJ Lee, OK Park, S Kim, B Lee, HM Kim, G. D. Cha, ...",
+    "citation": "Advanced Materials 33 (24), 2100425",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/9.png",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/adma.202100425",
+    "beforeChungAng": true
+  },
+  {
+    "id": 8,
+    "year": 2021,
+    "title": "A biodegradable secondary battery and its biodegradation mechanism for eco‐friendly energy‐storage systems",
+    "authors": "MH Lee, J Lee, SK Jung, D Kang, MS Park, G. D. Cha, KW Cho, JH Song, ...",
+    "citation": "Advanced Materials 33 (10), 2004902",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/8.png",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/adma.202004902",
+    "beforeChungAng": true
+  },
+  {
+    "id": 7,
+    "year": 2020,
+    "title": "Advances in soft bioelectronics for brain research and clinical neuroengineering",
+    "authors": "SH Sunwoo, SI Han, H Joo, G. D. Cha, D Kim, SH Choi, T Hyeon, DH Kim",
+    "citation": "Matter 3 (6), 1923-1947",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/7.png",
+    "url": "https://www.cell.com/matter/fulltext/S2590-2385(20)30574-9",
+    "beforeChungAng": true
+  },
+  {
+    "id": 6,
+    "year": 2020,
+    "title": "Advances in drug delivery technology for the treatment of glioblastoma multiforme",
+    "authors": "G. D. Cha, T Kang, S Baik, D Kim, SH Choi, T Hyeon, DH Kim",
+    "citation": "Journal of Controlled Release 328, 350-367",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/6.png",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0168365920305101",
+    "beforeChungAng": true
+  },
+  {
+    "id": 5,
+    "year": 2020,
+    "title": "Materials engineering, processing, and device application of hydrogel nanocomposites",
+    "authors": "G. D. Cha, WH Lee, C Lim, MK Choi, DH Kim",
+    "citation": "Nanoscale 12 (19), 10456-10473",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/5.png",
+    "url": "https://pubs.rsc.org/en/content/articlehtml/2020/nr/d0nr01456g",
+    "beforeChungAng": true
+  },
+  {
+    "id": 4,
+    "year": 2019,
+    "title": "Flexible, sticky, and biodegradable wireless device for drug delivery to brain tumors",
+    "authors": "J Lee, HR Cho, G. D. Cha, H Seo, S Lee, CK Park, JW Kim, S Qiao, L Wang, ...",
+    "citation": "Nature communications 10 (1), 5205",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/4.png",
+    "url": "https://www.nature.com/articles/s41467-019-13198-y",
+    "beforeChungAng": true
+  },
+  {
+    "id": 3,
+    "year": 2019,
+    "title": "Bioresorbable electronic implants: history, materials, fabrication, devices, and clinical applications",
+    "authors": "G. D. Cha, D Kang, J Lee, DH Kim",
+    "citation": "Advanced healthcare materials 8 (11), 1801660",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/3.png",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/adhm.201801660",
+    "beforeChungAng": true
+  },
+  {
+    "id": 2,
+    "year": 2018,
+    "title": "Deformable inorganic semiconductor",
+    "authors": "DH Kim, G. D. Cha",
+    "citation": "Nature Materials 17 (5), 388-389",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/2.png",
+    "url": "https://www.nature.com/articles/s41563-018-0066-9",
+    "beforeChungAng": true
+  },
+  {
+    "id": 1,
+    "year": 2017,
+    "title": "Ultra-Wideband Multi-Dye-Sensitized Upconverting Nanoparticles for Information Security Application",
+    "authors": "J Lee, B Yoo, H Lee, G. D. Cha, HS Lee, Y Cho, SY Kim, H Seo, W Lee, ...",
+    "citation": "Advanced Materials (Deerfield Beach, Fla.) 29 (1)",
+    "image": "https://kdg4376.github.io/Lab_Publications/images/1.png",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1002/adma.201603169",
+    "beforeChungAng": true
+  }
+];
+const make = (tag, className, text) => { const el=document.createElement(tag); if(className) el.className=className; if(text!==undefined) el.textContent=text; return el; };
+function link(url,text,className){const a=make('a',className,text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function authorsNode(text){const el=make('p','authors');const pieces=text.split(/(G\. D\. Cha)/g);for(const piece of pieces)el.append(piece==='G. D. Cha'?make('strong','',piece):document.createTextNode(piece));return el;}
+const $=s=>document.querySelector(s),list=$('#list'),year=$('#year'),search=$('#search'),mode=$('#mode'),dialog=$('dialog');
+const papers=[...publications].sort((a,b)=>b.year-a.year||b.id-a.id);
+const years=[...new Set(papers.map(p=>p.year))];
+$('#total').append(papers.length+' publications',make('span','',years.at(-1)+'–'+years[0]));
+$('#total span').id='range';
+years.forEach(y=>year.add(new Option(y+' ('+papers.filter(p=>p.year===y).length+')',y)));
+dialog.onclick=e=>{if(e.target!==$('dialog img'))dialog.close()};
+function card(p){
+ const row=make('article'),fig=make('button','figure'),img=make('img'),info=make('div'),meta=make('div','meta','#'+p.id),title=make('h2'),actions=make('div','actions');
+ row.id='paper-'+p.id;
+ fig.setAttribute('aria-label','Enlarge figure for '+p.title);
+ img.alt='Figure for '+p.title;img.dataset.url=p.image;
+ img.onerror=()=>{fig.hidden=true;row.classList.add('noimg')};
+ fig.append(img);fig.onclick=()=>{const big=$('dialog img');big.src=p.image;big.alt=img.alt;dialog.showModal()};
+ meta.append(make('span','year',p.year));
+ title.append(link(p.url,p.title,'title'));
+ if(p.citation)actions.append(make('p','citation',p.citation));
+ actions.append(link(p.url,'View article','article-link'));
+ info.append(meta,title,authorsNode(p.authors),actions);row.append(fig,info);return row;
+}
+let groups=[],page=0;
+function layout(anchor){
+ const q=search.value.trim().toLowerCase();
+ const matches=papers.filter(p=>(!year.value||p.year==year.value)&&[p.title,p.authors,p.citation,p.year].join(' ').toLowerCase().includes(q));
+ document.documentElement.style.overflow="hidden";const room=innerHeight-list.getBoundingClientRect().top-scrollY-$('footer').offsetHeight-5;
+ let divider=false;
+ const rows=matches.map(p=>{
+  const row=card(p);
+  if(p.year===2023&&p.beforeChungAng&&!divider){row.prepend(make('div','divider','Before Chung-Ang University'));divider=true;row.style.gridTemplateColumns='';row.firstChild.style.gridColumn='1 / -1'}
+  return row;
+ });
+ list.replaceChildren(...rows);
+ groups=[];page=0;let height=0;
+ rows.forEach(row=>{
+  const h=row.getBoundingClientRect().height;
+  if(!groups.length||height+h>room){groups.push([]);height=0}
+  groups.at(-1).push(row);height+=h;
+  if(anchor===row.id)page=groups.length-1;
+ });
+ show();document.documentElement.style.overflow="";
+}
+function show(){
+ const rows=groups[page]||[],count=groups.flat().length,start=groups.slice(0,page).flat().length;
+ list.replaceChildren(...rows);
+ if(!count){const reset=make('button','','Clear filters');reset.onclick=()=>{year.value=search.value='';layout()};list.append(make('p','','No matching publications.'),reset)}
+ for(const img of list.querySelectorAll('img'))if(!img.hasAttribute('src')&&img.parentElement.offsetWidth)img.src=img.dataset.url;
+ $('#summary').textContent=count?(start+1)+'–'+(start+rows.length)+' of '+count:'0 results';
+ const pages=$('#pages');pages.replaceChildren();
+ groups.forEach((g,i)=>pages.add(new Option('Page '+(i+1)+' / '+groups.length,i)));
+ pages.disabled=!count;pages.selectedIndex=page;
+ pages.onchange=()=>{page=pages.selectedIndex;show()};
+ $('#prev').disabled=!page;$('#next').disabled=page>=groups.length-1;
+ window.scrollTo(0,0);
+}
+$('#prev').onclick=()=>{if(page){page--;show()}};
+$('#next').onclick=()=>{if(page+1<groups.length){page++;show()}};
+search.oninput=year.onchange=()=>layout();
+function reflow(){layout(list.firstElementChild?.id)}
+mode.onclick=()=>{
+ const compact=list.classList.toggle('compact');
+ mode.setAttribute('aria-pressed',compact);
+ mode.lastChild.textContent=compact?'Figures':'Compact';reflow();
+};
+let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(reflow,100)};
+layout(location.hash.slice(1));
+</script></body></html>
